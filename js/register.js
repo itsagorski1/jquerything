@@ -15,7 +15,14 @@ $(function() {
                     $sf.html('<p style="color: green;">' + response.message + '</p>');
                 })
                 .fail(function(xhr) {
-                    $sf.html('<p style="color: red;">Registration failed: ' + error + '</p>');
+                    let errorMessage = 'Registration failed due to a server error.';
+                    // Check if the response contains a custom message (e.g., from 409 Conflict)
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    } else if (xhr.statusText) {
+                        errorMessage = 'Registration failed: ' + xhr.statusText;
+                    }
+                    $sf.html('<p style="color: red;">' + errorMessage + '</p>');
                 });
         } else {
             $sf.html('<p style="color: red;">Error: Passwords do not match!</p>');
